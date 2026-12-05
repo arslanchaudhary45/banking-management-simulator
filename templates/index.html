@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Accounts</div><div class="value">{{ stats["accounts"] }}</div></div>
+  <div class="stat"><div class="label">Transactions</div><div class="value">{{ stats["transactions"] }}</div></div>
+  <div class="stat"><div class="label">Total balance</div><div class="value green">{{ stats["total_balance"] }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Open account</h2>
+  <form method="post" action="{{ url_for('account_create') }}">
+    <div class="form-row">
+      <div class="field"><label for="holder">Account holder</label><input type="text" id="holder" name="holder" required></div>
+      <div class="field"><label for="account_type">Account type</label><select id="account_type" name="account_type"><option value="savings">savings</option><option value="current">current</option></select></div>
+      <div class="field"><label for="initial_cents">Opening balance (Rs)</label><input type="text" inputmode="decimal" id="initial_cents" name="initial_cents" placeholder="e.g. 1500.50"></div>
+    </div>
+    <button class="btn" type="submit">Open account</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Deposit</h2>
+  <form method="post" action="{{ url_for('account_deposit') }}">
+    <div class="form-row">
+      <div class="field"><label for="account_id">Account</label><select id="account_id" name="account_id" required>{% for row in accounts %}<option value="{{ row.id }}">#{{ row.id }} — {{ row.holder }} ({{ row.balance }})</option>{% endfor %}</select></div>
+      <div class="field"><label for="amount_cents">Amount (Rs)</label><input type="text" inputmode="decimal" id="amount_cents" name="amount_cents" placeholder="e.g. 1500.50" required></div>
+      <div class="field"><label for="note">Note</label><input type="text" id="note" name="note"></div>
+    </div>
+    <button class="btn" type="submit">Deposit</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Withdraw</h2>
+  <form method="post" action="{{ url_for('account_withdraw') }}">
+    <div class="form-row">
+      <div class="field"><label for="account_id">Account</label><select id="account_id" name="account_id" required>{% for row in accounts %}<option value="{{ row.id }}">#{{ row.id }} — {{ row.holder }} ({{ row.balance }})</option>{% endfor %}</select></div>
+      <div class="field"><label for="amount_cents">Amount (Rs)</label><input type="text" inputmode="decimal" id="amount_cents" name="amount_cents" placeholder="e.g. 1500.50" required></div>
+      <div class="field"><label for="note">Note</label><input type="text" id="note" name="note"></div>
+    </div>
+    <button class="btn" type="submit">Withdraw</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Transfer</h2>
+  <form method="post" action="{{ url_for('account_transfer') }}">
+    <div class="form-row">
+      <div class="field"><label for="from_id">From account</label><select id="from_id" name="from_id" required>{% for row in accounts %}<option value="{{ row.id }}">#{{ row.id }} — {{ row.holder }} ({{ row.balance }})</option>{% endfor %}</select></div>
+      <div class="field"><label for="to_id">To account</label><select id="to_id" name="to_id" required>{% for row in accounts %}<option value="{{ row.id }}">#{{ row.id }} — {{ row.holder }} ({{ row.balance }})</option>{% endfor %}</select></div>
+      <div class="field"><label for="amount_cents">Amount (Rs)</label><input type="text" inputmode="decimal" id="amount_cents" name="amount_cents" placeholder="e.g. 1500.50" required></div>
+      <div class="field"><label for="note">Note</label><input type="text" id="note" name="note"></div>
+    </div>
+    <button class="btn" type="submit">Transfer</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Accounts</h2>
+  {% if accounts %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Holder</th><th>Type</th><th>Balance</th><th>Opened</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for row in accounts %}
+      <tr><td class="num">{{ row.id }}</td><td>{{ row.holder }}</td><td>{{ row.type }}</td><td class="num">{{ row.balance }}</td><td>{{ row.created }}</td><td><div class="btn-row"><a class="btn small" href="{{ url_for('account_history', record_id=row.id) }}">History</a></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No accounts yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

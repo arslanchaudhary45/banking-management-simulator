@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>Account #{{ account.id }} &mdash; {{ account.holder }}</h2>
+  <table>
+    <tbody>
+      <tr><th>Type</th><td>{{ account.type }}</td></tr>
+      <tr><th>Balance</th><td><strong>{{ balance }}</strong></td></tr>
+      <tr><th>Opened</th><td>{{ account.created }}</td></tr>
+    </tbody>
+  </table>
+  <p><a class="btn secondary" href="{{ url_for('index') }}">Back to accounts</a></p>
+</div>
+
+<div class="card">
+  <h2>Transaction history</h2>
+  {% if history %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Date</th><th>Type</th><th>Amount</th><th>Balance after</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      {% for t in history %}
+      <tr>
+        <td class="num">{{ t.id }}</td>
+        <td>{{ t.date }}</td>
+        <td>{{ t.type }}</td>
+        <td class="num">{{ t.amount }}</td>
+        <td class="num">{{ t.balance_after }}</td>
+        <td>{{ t.note or '&ndash;' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No transactions yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
